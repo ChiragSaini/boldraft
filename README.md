@@ -1,8 +1,12 @@
-# BolDraft
+# BolDraft · Wispr Flow alternative for Mac
 
-BolDraft is a native macOS dictation app for Apple Silicon. It turns speech into text on your Mac, supports Hindi and English in the same recording, and saves a copy of each transcript before attempting to paste it into the original text field.
+BolDraft is an independent, source-available dictation app for Apple Silicon Macs. Use a shortcut to dictate in English, Hindi, or Hinglish wherever you type. BolDraft saves each transcript before trying to paste it into the original text field.
 
 [Buy me a coffee](https://buymeacoffee.com/chiragsaini) if you’d like to support development.
+
+## On-device Hindi and Hinglish dictation
+
+Hinglish mode runs Apple’s Hindi and Indian English recognizers on the same recording, so you can switch languages mid-sentence. The first use of a language may download an Apple speech model. After setup, **Offline** mode keeps both speech recognition and text processing on your Mac. You can also enable AI polishing and keep the raw and polished versions in History.
 
 ## Build and open
 
@@ -21,7 +25,7 @@ In BolDraft, click **Grant permissions**. Allow Microphone and Speech Recognitio
 ## Dictate and recover text
 
 - In **Shortcuts**, configure one shortcut to hold while talking and a second to tap once to start and again to stop. Both keyboard shortcuts and supported mouse buttons can be configured. The menu bar also has a start and stop control.
-- In **Dictation**, choose a language or **Hinglish (Hindi + English)**. Add names or technical terms to your personal dictionary, one per line. First use of a language may download an Apple speech model.
+- In **Dictation**, choose a language or **Hinglish (Hindi + English)**. Add names or technical terms to your personal dictionary, one per line.
 - The raw transcript is saved before paste. Automatic paste requires the original field and selection to stay focused. If you switch fields or tabs, use **Copy latest raw** in the menu bar or recover the text in **History**.
 - **AI providers** lets you use optional polishing through Claude Code, Codex, or the OpenAI API. Set up your chosen CLI or API account separately. Provider terms and charges apply. When polishing finishes, the polished text goes onto the clipboard if it hasn’t been changed since BolDraft copied the raw text. Both versions are available in **History**.
 - If recognition fails, open **History → Recordings to recover → Retry transcription** to process the saved audio again.
