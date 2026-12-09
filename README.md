@@ -57,4 +57,6 @@ The static homepage lives in [`site/`](site/). Netlify publishes that folder wit
 
 ## License
 
-BolDraft is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The license permits noncommercial use, modifications, and redistribution under its terms. Commercial use outside the license’s permitted purposes requires separate written permission from the copyright holder. The [required copyright notice](NOTICE) must travel with copies.
+The [BolDraft Personal Use License](LICENSE) lets anyone build, install, and run the unmodified app for their own personal, noncommercial use, including installing official updates. Commercial use, modifications, and redistribution require prior written permission. [Contact Chirag Saini](https://chiragsaini.pro/#contact) to request permission.
+
+Versions published under the previous license remain under the terms that accompanied those versions. [Previous license](https://github.com/ChiragSaini/boldraft/blob/e7d41a0783451d7a20c9132ec99ac5c34754c28e/LICENSE)
