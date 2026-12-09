@@ -1,5 +1,7 @@
 /build/
 /.build/
+/site/.taste-skill/
+/site/.netlify/
 /DerivedData/
 *.app/
 *.dSYM/

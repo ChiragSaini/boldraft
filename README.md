@@ -49,6 +49,10 @@ swiftc Sources/Recognition.swift Sources/RecordingTranscriber.swift Tests/Record
 
 The recording checks require macOS 26 or later and use generated audio to check long recordings, Hindi-English language switches, conversational Hindi, and fast speech.
 
+## Homepage source
+
+The static homepage lives in [`site/`](site/). Netlify publishes that folder without a build command. For a manual deploy, upload the contents of `site/` with `index.html` at the top level.
+
 ## License
 
 BolDraft is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The license permits noncommercial use, modifications, and redistribution under its terms. Commercial use outside the license’s permitted purposes requires separate written permission from the copyright holder. The [required copyright notice](NOTICE) must travel with copies.
