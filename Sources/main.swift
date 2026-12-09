@@ -13,9 +13,9 @@ import OSLog
     @Published var testResult = ""
     @Published var testing = false
     @AppStorage("showIndicator") var showIndicator = true
-    @AppStorage("indicatorSide") var indicatorSide = "right"
-    @Published private(set) var indicatorStyle = IndicatorStyle(rawValue: UserDefaults.standard.string(forKey: "indicatorStyle") ?? "") ?? .light
-    @Published var transcript = ""
+    @AppStorage("indicatorSide") var indicatorSide = "bottom"
+    @AppStorage("showIdleIndicator") var showIdleIndicator = false
+    @Published private(set) var indicatorStyle = IndicatorStyle(rawValue: UserDefaults.standard.string(forKey: "indicatorStyle") ?? "") ?? .frosted
     @Published private(set) var history = DictationFiles.loadHistory()
     @Published private(set) var pendingRecordings: [URL] = []
     @Published private(set) var busy = false
@@ -55,6 +55,7 @@ import OSLog
     private var monitor: Any?
     private var localMonitor: Any?
     private var overlay: NSPanel?
+    private var indicatorScreen: NSScreen?
     init() {
         if shortcutMode == "doubleToggle" { shortcutMode = "tapToggle" }
         key = Self.readKey()
@@ -64,7 +65,15 @@ import OSLog
             "Accessibility granted: \(AXIsProcessTrusted(), privacy: .public). Keyboard event posting granted: \(CGPreflightPostEventAccess(), privacy: .public)."
         )
     }
-    func refreshIndicator() { if showIndicator { showOverlay() } else { overlay?.orderOut(nil) } }
+    var indicatorPhase: IndicatorPhase { IndicatorPhase(rawValue: phase) ?? .ready }
+
+    func refreshIndicator() {
+        if showIndicator && (showIdleIndicator || indicatorPhase != .ready) {
+            showOverlay()
+        } else {
+            overlay?.orderOut(nil)
+        }
+    }
     func selectIndicatorStyle(_ style: IndicatorStyle) {
         indicatorStyle = style
         UserDefaults.standard.set(style.rawValue, forKey: "indicatorStyle")
@@ -96,16 +105,6 @@ import OSLog
         AVCaptureDevice.requestAccess(for:.audio) { _ in }
     }
     private static let shortcutFlags: NSEvent.ModifierFlags = [.command,.option,.control,.shift,.function]
-    private func hint(_ name: String, _ mode: String) -> String {
-        switch mode { case "doubleHold": return "Double tap + hold \(name)"; case "tapToggle": return "Tap \(name)"; default: return "Hold \(name)" }
-    }
-    var shortcutHints: [String] {
-        var hints: [String] = []
-        if shortcutEnabled { hints.append(hint(shortcutName, shortcutMode)) }
-        if secondShortcutEnabled { hints.append(hint(secondShortcutName, secondShortcutMode)) }
-        return hints.isEmpty ? ["Shortcuts disabled"] : hints
-    }
-    var shortcutHint: String { shortcutHints.joined(separator: " · ") }
     var listeningHint: String {
         guard !activeName.isEmpty else { return "Stop from menu bar" }
         return activeMode == "tapToggle" ? "Tap \(activeName)" : "Release \(activeName)"
@@ -208,11 +207,11 @@ import OSLog
         }
         destination = TextInsertion.destination()
         generation = UUID()
-        transcript = ""
         recording = true
         busy = true
         status = "Listening…"
         phase = "listening"
+        indicatorScreen = screenUnderPointer
         refreshIndicator()
         meter = Task { [weak self] in
             while !Task.isCancelled {
@@ -259,6 +258,7 @@ import OSLog
     func retryRecording(_ url: URL) {
         guard !busy, pendingRecordings.contains(url) else { return }
         generation = UUID()
+        indicatorScreen = screenUnderPointer
         transcribe(url, destination: nil, clipboardVersion: NSPasteboard.general.changeCount, deliver: false)
     }
 
@@ -286,7 +286,6 @@ import OSLog
 
     private func finish(_ entry: DictationOutput, alternatives: [Recognition.Alternative], destination: TextInsertion.Destination?, clipboardVersion: Int, deliver: Bool) {
         let raw = entry.raw
-        transcript = raw
         let clipboardChanged = NSPasteboard.general.changeCount != clipboardVersion
         let rawClipboardVersion = deliver && !clipboardChanged ? entry.copy() : nil
         let insertion = rawClipboardVersion.map { _ in TextInsertion.insert(raw, into: destination) }
@@ -381,176 +380,40 @@ import OSLog
             status = "Could not clear History. \(error.localizedDescription)"
         }
     }
+    private var screenUnderPointer: NSScreen? {
+        NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
+    }
+
     private func showOverlay() {
-        let size = indicatorStyle.size
+        let size = indicatorStyle.panelSize(for: indicatorPhase)
         if overlay == nil {
             let panel = NSPanel(contentRect: CGRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             panel.isOpaque = false
             panel.backgroundColor = .clear
+            panel.hasShadow = false
             panel.level = .floating
             panel.ignoresMouseEvents = true
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-            panel.contentView = NSHostingView(rootView: Indicator(flow: self))
+            let host = NSHostingView(rootView: LiveIndicator(flow: self))
+            host.sizingOptions = []
+            panel.contentView = host
             overlay = panel
         }
         guard let overlay else { return }
-        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
+        let recordingScreen = NSScreen.screens.first { $0 == indicatorScreen }
+        let screen = indicatorPhase == .ready ? screenUnderPointer : recordingScreen ?? screenUnderPointer
+        guard let frame = screen?.visibleFrame else { return }
         let origin: CGPoint
-        if let frame = screen?.visibleFrame {
-            origin = CGPoint(x: indicatorSide == "right" ? frame.maxX - size.width - 10 : frame.minX + 10,
-                             y: frame.midY - size.height / 2)
-        } else {
-            origin = overlay.frame.origin
+        switch indicatorSide {
+        case "left":
+            origin = CGPoint(x: frame.minX + 10, y: frame.midY - size.height / 2)
+        case "right":
+            origin = CGPoint(x: frame.maxX - size.width - 10, y: frame.midY - size.height / 2)
+        default:
+            origin = CGPoint(x: frame.midX - size.width / 2, y: frame.minY + 12)
         }
         overlay.setFrame(CGRect(origin: origin, size: size), display: true)
         overlay.orderFrontRegardless()
-    }
-}
-struct Dashboard: View {
-    @ObservedObject var flow:Flow
-    @State private var page = "Overview"
-    let pages = ["Overview","AI providers","Dictation","Shortcuts","Appearance","History"]
-    @ViewBuilder func shortcutEditor(slot:Int,title:String,enabled:Binding<Bool>,name:String) -> some View {
-        Toggle(title,isOn:enabled).onChange(of:enabled.wrappedValue) { _,_ in flow.resetShortcutGesture() }
-        HStack {
-            Text(name).font(.headline)
-            Button(flow.capturingShortcut && flow.captureSlot == slot ? "Press input…" : "Record shortcut") { flow.beginShortcutCapture(slot) }.disabled(flow.capturingShortcut)
-            if flow.capturingShortcut && flow.captureSlot == slot { Button("Cancel") { flow.capturingShortcut=false } }
-            Menu("Presets") {
-                Button("Fn / Globe") { flow.setShortcut(kind:"keyboard",code:63,name:"Fn / Globe",slot:slot) }
-                Button("Right Option") { flow.setShortcut(kind:"keyboard",code:61,name:"Right Option",slot:slot) }
-                Button("Right Control") { flow.setShortcut(kind:"keyboard",code:62,name:"Right Control",slot:slot) }
-                ForEach(2...8,id:\.self) { code in Button(Flow.mouseName(code)) { flow.setShortcut(kind:"mouse",code:code,name:Flow.mouseName(code),slot:slot) } }
-            }
-        }.disabled(!enabled.wrappedValue)
-        if slot == 0 {
-            Picker("Activation", selection: $flow.shortcutMode) {
-                Text("Hold to talk").tag("hold")
-                Text("Double tap and hold").tag("doubleHold")
-                Text("Tap to start or stop").tag("tapToggle")
-            }.onChange(of: flow.shortcutMode) { _,_ in flow.resetShortcutGesture() }.disabled(!enabled.wrappedValue)
-            if enabled.wrappedValue && flow.shortcutMode == "doubleHold" {
-                Text("Double-tap interval: \(Int(flow.doubleTapWindow * 1000)) ms")
-                Slider(value: $flow.doubleTapWindow, in: 0.2...0.7, step: 0.05)
-                    .onChange(of: flow.doubleTapWindow) { _,_ in flow.resetShortcutGesture() }
-            }
-        } else {
-            Text("Tap once to start. Tap again to stop.").foregroundStyle(.secondary)
-        }
-    }
-
-    private var indicatorStyles: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 206), spacing: 12)], spacing: 12) {
-            ForEach(IndicatorStyle.allCases, id: \.self) { style in
-                let selected = flow.indicatorStyle == style
-                Button {
-                    flow.selectIndicatorStyle(style)
-                } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label(style.rawValue, systemImage: selected ? "largecircle.fill.circle" : "circle")
-                            .font(.subheadline.weight(.medium))
-                        Indicator(flow: flow, previewStyle: style)
-                            .frame(height: 56).frame(maxWidth: .infinity).accessibilityHidden(true)
-                    }
-                    .padding(8).contentShape(Rectangle())
-                    .background(Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-    }
-
-    private func historyVersion(_ title: String, text: String, copy: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(title).font(.headline)
-                Spacer()
-                Button("Copy \(title.lowercased())", action: copy)
-            }
-            Text(text).textSelection(.enabled)
-        }
-    }
-
-    let icons = ["house","cpu","mic","keyboard","rectangle.on.rectangle","clock"]
-    var body:some View {
-        HStack(spacing:0) {
-            VStack(alignment:.leading,spacing:8) {
-                HStack { Image(systemName:"waveform.circle.fill").font(.system(size:30)).foregroundStyle(.mint); Text("BolDraft").font(.title2.bold()) }.padding(.bottom,22)
-                ForEach(Array(pages.enumerated()),id:\.offset) { i,item in Button { page=item } label: { HStack { Image(systemName:icons[i]).frame(width:22); Text(item); Spacer() }.padding(10).background(page == item ? Color.accentColor.opacity(0.14) : Color.clear,in:RoundedRectangle(cornerRadius:8)) }.buttonStyle(.plain) }
-                Spacer(); Text("●  \(flow.phase == "ready" ? "Ready" : flow.status)").font(.caption).foregroundStyle(.secondary); Text("Version 0.5").font(.caption2).foregroundStyle(.secondary)
-            }.padding(20).frame(width:210).background(.regularMaterial)
-            Divider()
-            ScrollView { VStack(alignment:.leading,spacing:20) {
-                Text(page).font(.largeTitle.bold())
-                switch page {
-                case "AI providers":
-                    Text("Use an existing CLI login. No API key required for Claude or Codex.").foregroundStyle(.secondary)
-                    ForEach([("claude","Claude Code","Haiku · subscription login"),("codex","Codex","ChatGPT subscription login"),("local","Offline","No cloud cleanup"),("api","OpenAI API","Optional · separately billed")],id:\.0) { item in
-                        Button { flow.provider=item.0; flow.testResult="" } label: { HStack { Image(systemName:flow.provider == item.0 ? "largecircle.fill.circle" : "circle").foregroundStyle(flow.provider == item.0 ? Color.accentColor : Color.secondary); VStack(alignment:.leading) { Text(item.1).font(.headline); Text(item.2).font(.caption).foregroundStyle(.secondary) }; Spacer() }.padding(12).background(Color.secondary.opacity(0.07),in:RoundedRectangle(cornerRadius:10)) }.buttonStyle(.plain)
-                    }
-                    if flow.provider == "claude" { TextField("Claude executable (blank = auto)",text:$flow.claudePath); TextField("Claude model",text:$flow.claudeModel) }
-                    if flow.provider == "codex" { TextField("Codex executable (blank = auto)",text:$flow.codexPath); TextField("Codex model (blank = CLI default)",text:$flow.codexModel) }
-                    if flow.provider == "claude" || flow.provider == "codex" { Button(flow.testing ? "Testing…" : "Test connection") { flow.testProvider() }.disabled(flow.testing); Text(flow.testResult).font(.caption); Text("Authenticate in Terminal first. Transcript and dictionary are sent to the selected provider. Usage limits apply.").font(.caption).foregroundStyle(.secondary) }
-                    if flow.provider == "api" { SecureField("OpenAI API key",text:$flow.key); TextField("Model",text:$flow.model); Button("Save API key to Keychain") { flow.saveKey() } }
-                case "Dictation":
-                    Picker("Recognition language", selection: $flow.locale) {
-                        if #available(macOS 26.0, *) { Text("Hinglish (Hindi + English)").tag(HinglishRecognition.language) }
-                        Text("English (India)").tag("en-IN")
-                        Text("English (US)").tag("en-US")
-                        Text("Hindi (India)").tag("hi-IN")
-                    }
-                    Text("Personal dictionary").font(.headline); Text("One term per line").foregroundStyle(.secondary); TextEditor(text:$flow.dictionary).frame(height:160).border(.quaternary)
-                    Button("Grant permissions") { flow.permissions() }
-                case "Shortcuts":
-                    shortcutEditor(slot:0, title:"Shortcut 1 — Push to talk", enabled:$flow.shortcutEnabled, name:flow.shortcutName)
-                    Divider()
-                    shortcutEditor(slot:1, title:"Shortcut 2 — Hands-free", enabled:$flow.secondShortcutEnabled, name:flow.secondShortcutName)
-                    Divider()
-                    Text("Assign a different input to each shortcut. Use the same shortcut or the menu bar to stop a recording.").font(.caption).foregroundStyle(.secondary)
-                    Text(flow.status).font(.caption)
-                    Button("Grant permissions") { flow.permissions() }
-                case "Appearance":
-                    Toggle("Show floating status indicator",isOn:$flow.showIndicator).onChange(of:flow.showIndicator) { _,_ in flow.refreshIndicator() }
-                    Picker("Screen edge",selection:$flow.indicatorSide) { Text("Middle right").tag("right"); Text("Middle left").tag("left") }.onChange(of:flow.indicatorSide) { _,_ in flow.refreshIndicator() }
-                    Text("The indicator remains visible when the dashboard is closed. It follows the display under your pointer when dictation starts.").foregroundStyle(.secondary)
-                    Text("Indicator style").font(.headline)
-                    indicatorStyles
-                case "History":
-                    Button("Clear history") { flow.clearHistory() }.disabled(flow.history.isEmpty)
-                    if !flow.pendingRecordings.isEmpty {
-                        Text("Recordings to recover").font(.headline)
-                        ForEach(flow.pendingRecordings, id: \.self) { url in
-                            HStack {
-                                if let date = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate {
-                                    Text(date.formatted(date: .abbreviated, time: .shortened))
-                                } else {
-                                    Text("Saved recording")
-                                }
-                                Spacer()
-                                Button("Retry transcription") { flow.retryRecording(url) }.disabled(flow.busy)
-                                Button("Show Recording") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-                            }
-                        }
-                        Divider()
-                    }
-                    ForEach(flow.history) { entry in
-                        VStack(alignment: .leading, spacing: 12) {
-                            historyVersion(entry.isLegacy ? "Transcript" : "Raw", text: entry.raw) { entry.copy() }
-                            if let polished = entry.polished {
-                                historyVersion("Polished", text: polished) { entry.copy(preferPolished: true) }
-                            }
-                        }
-                        Divider()
-                    }
-                default:
-                    Text("Your voice, wherever you write.").font(.title2).foregroundStyle(.secondary)
-                    HStack { VStack(alignment:.leading) { Text("AI engine").font(.caption); Text(flow.provider.capitalized).font(.title2.bold()) }; Spacer(); VStack(alignment:.leading) { Text("Saved dictations").font(.caption); Text("\(flow.history.count)").font(.title2.bold()) } }.padding(18).background(Color.secondary.opacity(0.08),in:RoundedRectangle(cornerRadius:12))
-                    Text(flow.shortcutHint).font(.headline); Button("Grant permissions") { flow.permissions() }.buttonStyle(.borderedProminent); Button("Start / stop test dictation") { flow.toggle() }; Text(flow.status).foregroundStyle(.secondary)
-                    if !flow.transcript.isEmpty { Text(flow.transcript).textSelection(.enabled) }
-                }
-            }.padding(28).frame(maxWidth:.infinity,alignment:.leading) }
-        }.frame(minWidth:740,minHeight:610).onChange(of:page) { _,_ in flow.capturingShortcut=false }.onAppear { flow.refreshIndicator() }.onDisappear { flow.capturingShortcut=false }
     }
 }
 @main struct BolDraftApp: App {
@@ -562,6 +425,8 @@ struct Dashboard: View {
                 flow.stopForRecovery()
             }
         }
+        .defaultSize(width: 980, height: 740)
+        .windowStyle(.hiddenTitleBar)
         MenuBarExtra("BolDraft", systemImage: "waveform") {
             Text(flow.status)
             if let entry = flow.history.first {
@@ -572,8 +437,12 @@ struct Dashboard: View {
                 Divider()
             }
             Button("Open dashboard") { openWindow(id: "dashboard"); NSApplication.shared.activate(ignoringOtherApps: true) }
-            Button("Start / stop dictation") { flow.toggle() }
-            Button("Show / hide indicator") { flow.showIndicator.toggle(); flow.refreshIndicator() }
+            Button(flow.phase == "listening" ? "Stop recording" : "Start dictation") { flow.toggle() }
+                .disabled(flow.busy && flow.phase != "listening")
+            Button(flow.showIndicator ? "Hide indicator" : "Show indicator") {
+                flow.showIndicator.toggle()
+                flow.refreshIndicator()
+            }
             Button("Quit") { flow.stopForRecovery(); NSApplication.shared.terminate(nil) }
         }
     }
