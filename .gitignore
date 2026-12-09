@@ -1,0 +1,19 @@
+/build/
+/.build/
+/DerivedData/
+*.app/
+*.dSYM/
+.DS_Store
+xcuserdata/
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*.caf
+*.aiff
+*.m4a
+*.wav
+History.json
+History recovery *.json
+Pending Recordings/

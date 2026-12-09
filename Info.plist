@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>BolDraft</string>
+<key>CFBundleIdentifier</key><string>local.voiceflow.mac</string>
+<key>CFBundleName</key><string>BolDraft</string>
+<key>CFBundleDisplayName</key><string>BolDraft</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.5.0</string>
+<key>CFBundleVersion</key><string>5</string>
+<key>NSHumanReadableCopyright</key><string>Copyright © 2026 Chirag Saini</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSMicrophoneUsageDescription</key><string>Record dictation when you activate the shortcut.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Convert your dictation to text on this Mac.</string>
+</dict></plist>
