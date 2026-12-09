@@ -429,6 +429,26 @@ details[open] summary::after { content: '−'; }
 details p { margin-block: 0 17px; color: var(--muted); }
 .footer { border-top: 1px solid var(--line); margin-top: 50px; padding-block: 23px; }
 
+.guide {
+  width: min(100% - 40px, 700px);
+  margin-inline: auto;
+  padding-top: calc(var(--nav-height) + clamp(3rem, 8vw, 6rem));
+}
+.guide h1 { font-size: clamp(2.65rem, 7vw, 5rem); }
+.guide .lead { max-width: 55ch; }
+.guide section { margin-top: clamp(2.75rem, 6vw, 4.75rem); }
+.guide h2 { font-size: clamp(1.75rem, 4vw, 2.65rem); }
+.guide section p, .guide ol { margin-top: 1rem; }
+.guide ol { padding-inline-start: 1.5rem; }
+.guide li + li { margin-top: .65rem; }
+.guide blockquote {
+  margin: 1rem 0 0;
+  padding: 1rem 1.1rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--mist);
+}
+.guide-links { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; }
+
 @media (max-width: 1050px) {
   .wrap { width: calc(100% - 72px); }
   .hero-visual { min-height: 400px; padding-inline: 26px; }

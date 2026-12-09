@@ -2,6 +2,8 @@
 
 BolDraft is an independent, source-available dictation app for Apple Silicon Macs. Use a shortcut to dictate in English, Hindi, or Hinglish wherever you type. BolDraft saves each transcript before trying to paste it into the original text field.
 
+[See the BolDraft homepage](https://boldraft.chiragsaini.pro/) or read the [Hinglish dictation setup guide](https://boldraft.chiragsaini.pro/hinglish-dictation-mac/).
+
 [Buy me a coffee](https://buymeacoffee.com/chiragsaini) if you’d like to support development.
 
 ## On-device Hindi and Hinglish dictation

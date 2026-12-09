@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BolDraft – On-device Wispr Flow alternative for Mac</title>
   <meta name="description" content="BolDraft is a source-available dictation app for Apple Silicon Macs. Dictate in Hindi, English, or Hinglish with on-device speech recognition.">
+  <meta name="google-site-verification" content="6NS-xT0VuNCm6yhcb47PlkqMgB-xUirODR657on-SnY">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#f6f8f4">
@@ -18,6 +19,29 @@
   <meta property="og:image" content="https://boldraft.chiragsaini.pro/assets/share.png">
   <meta property="og:image:alt" content="BolDraft, Mac dictation for Hindi and English">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://boldraft.chiragsaini.pro/#website",
+          "name": "BolDraft",
+          "url": "https://boldraft.chiragsaini.pro/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "BolDraft",
+          "url": "https://boldraft.chiragsaini.pro/",
+          "description": "Source-available Mac dictation with on-device speech recognition for Hindi, English, and Hinglish.",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "macOS",
+          "softwareRequirements": "Apple Silicon and macOS 14 or later. Hinglish mode requires macOS 26 or later.",
+          "license": "https://github.com/ChiragSaini/boldraft/blob/main/LICENSE"
+        }
+      ]
+    }
+  </script>
   <link rel="stylesheet" href="./styles.css">
   <script src="./site.js" defer></script>
 </head>
@@ -76,7 +100,7 @@
         <div class="workflow-copy">
           <h2 id="workflow-title">Raw and polished transcripts</h2>
           <p>Hold one shortcut to talk, or tap another to start and stop. BolDraft pastes the raw draft into the selected field. Optional AI polishing leaves a second version on your clipboard. You can copy either one from History.</p>
-          <a class="text-link" href="https://github.com/ChiragSaini/boldraft#privacy-and-permissions">Read about privacy</a>
+          <a class="text-link" href="./hinglish-dictation-mac/">How to dictate in Hinglish on a Mac</a>
         </div>
 
         <div class="history-window visual app-frame" data-visual data-moment="word-highlight" aria-label="Interactive example of raw and polished transcripts">
@@ -129,6 +153,10 @@ cd boldraft
           <details>
             <summary>Can I dictate offline?</summary>
             <p>Yes. Once Apple’s speech model is installed, recognition runs on your Mac. Choose Offline under AI providers to keep polishing off. Optional cloud polishing sends text to your selected provider.</p>
+          </details>
+          <details>
+            <summary>Is BolDraft a Wispr Flow alternative for Mac?</summary>
+            <p>Yes. BolDraft is an independent dictation app for Apple Silicon Macs. It runs speech recognition on your Mac and keeps your raw transcript in History. The GitHub repository has the source and build instructions.</p>
           </details>
           <details>
             <summary>How is BolDraft licensed?</summary>
