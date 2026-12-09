@@ -8,7 +8,7 @@
   <meta name="google-site-verification" content="6NS-xT0VuNCm6yhcb47PlkqMgB-xUirODR657on-SnY">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
-  <meta name="theme-color" content="#f6f8f4">
+  <meta name="theme-color" content="#f2f5ef">
   <link rel="canonical" href="https://boldraft.chiragsaini.pro/">
   <link rel="icon" type="image/png" href="./assets/icon.png">
   <meta property="og:type" content="website">
@@ -16,8 +16,8 @@
   <meta property="og:title" content="BolDraft – Mac dictation for Hindi and English">
   <meta property="og:description" content="Dictate in Hindi, English, or both in the same sentence. Speech recognition runs on your Mac.">
   <meta property="og:url" content="https://boldraft.chiragsaini.pro/">
-  <meta property="og:image" content="https://boldraft.chiragsaini.pro/assets/share.png">
-  <meta property="og:image:alt" content="BolDraft, Mac dictation for Hindi and English">
+  <meta property="og:image" content="https://boldraft.chiragsaini.pro/assets/dashboard.jpg">
+  <meta property="og:image:alt" content="BolDraft dashboard with its waveform, dictation shortcuts, and latest transcript">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
     {
@@ -65,7 +65,7 @@
     <section class="hero" data-enter aria-labelledby="hero-title">
       <div class="wrap hero-layout split">
         <div class="hero-copy">
-          <p class="label"><span class="label-mark" aria-hidden="true"></span>On-device dictation</p>
+          <p class="label">On-device dictation</p>
           <h1 id="hero-title">Mac dictation for Hindi and English.</h1>
           <p class="lead">Switch languages mid-sentence. BolDraft turns your speech into text on your Mac and saves a copy before it pastes.</p>
           <div class="actions">
@@ -75,23 +75,40 @@
           <p class="compatibility">Apple Silicon · Hinglish on macOS 26+</p>
         </div>
 
-        <div class="hero-visual visual" data-visual>
-          <div class="workbench app-frame" aria-label="Illustration of a BolDraft dictation in a notes window">
-            <div class="window-bar" aria-hidden="true">
-              <span class="window-controls"><i></i><i></i><i></i></span>
-              <span>Project Notes</span>
-            </div>
-            <div class="note">
-              <p class="note-date">Today</p>
-              <p class="note-title">Release notes</p>
-              <p><span class="transcribed">Kal build check kar lena.</span> If it passes, we can ship the update.<span class="caret" aria-hidden="true"></span></p>
-            </div>
-            <div class="indicator" aria-hidden="true">
-              <span class="wave"><i></i><i></i><i></i><i></i><i></i></span>
-              <span><strong>Listening…</strong><small>Hinglish</small></span>
-            </div>
-          </div>
+        <figure class="hero-visual visual" data-visual>
+          <img class="app-frame" src="./assets/dashboard.jpg" width="1440" height="924"
+               fetchpriority="high" alt="The BolDraft dashboard, showing its waveform, two shortcuts, and options to copy the latest raw or polished transcript.">
+        </figure>
+      </div>
+    </section>
+
+    <section class="indicator-section" id="indicator" aria-labelledby="indicator-title">
+      <div class="wrap indicator-layout split">
+        <div class="indicator-copy">
+          <h2 id="indicator-title">A quieter floating bar</h2>
+          <p>See a live waveform while you speak and a brief status when your words are ready. The bar hides between dictations by default.</p>
+          <p>Choose Light, Frosted, Compact, or Dark and place it at the bottom or either side of your screen.</p>
         </div>
+
+        <fieldset class="indicator-demo" data-visual>
+          <legend class="visually-hidden">Preview a floating bar state</legend>
+          <input class="visually-hidden" type="radio" name="bar-preview" id="bar-idle" aria-controls="bar-display">
+          <input class="visually-hidden" type="radio" name="bar-preview" id="bar-listening" aria-controls="bar-display" checked>
+          <input class="visually-hidden" type="radio" name="bar-preview" id="bar-processing" aria-controls="bar-display">
+          <input class="visually-hidden" type="radio" name="bar-preview" id="bar-result" aria-controls="bar-display">
+          <div class="indicator-states">
+            <label for="bar-idle">Idle</label>
+            <label for="bar-listening">Listening</label>
+            <label for="bar-processing">Processing</label>
+            <label for="bar-result">Result</label>
+          </div>
+          <div class="indicator-stage" id="bar-display">
+            <img class="preview-idle" src="./assets/indicator-ready.png" width="388" height="96" alt="A tiny line marks the bar’s location when Show while idle is enabled.">
+            <img class="preview-listening" src="./assets/indicator-listening.png" width="388" height="96" alt="A slim capsule with a dot and a live waveform while recording.">
+            <img class="preview-processing" src="./assets/indicator-transcribing.png" width="388" height="96" alt="The floating bar says Transcribing.">
+            <img class="preview-result" src="./assets/indicator-done.png" width="388" height="96" alt="The floating bar shows a checkmark and says Raw inserted.">
+          </div>
+        </fieldset>
       </div>
     </section>
 
@@ -164,20 +181,20 @@ cd boldraft
           </details>
         </div>
       </div>
-      <footer class="footer">
-        <div class="wrap footer-inner">
-          <a class="brand" href="#top" aria-label="BolDraft home">
-            <img src="./assets/icon.png" alt="" width="34" height="34">
-            <span>BolDraft</span>
-          </a>
-          <nav aria-label="Footer navigation">
-            <a href="https://github.com/ChiragSaini/boldraft">GitHub</a>
-            <a href="https://github.com/ChiragSaini/boldraft/blob/main/LICENSE">License</a>
-            <a href="https://buymeacoffee.com/chiragsaini">Buy me a coffee</a>
-          </nav>
-        </div>
-      </footer>
     </section>
   </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top" aria-label="BolDraft home">
+        <img src="./assets/icon.png" alt="" width="34" height="34">
+        <span>BolDraft</span>
+      </a>
+      <nav aria-label="Footer navigation">
+        <a href="https://github.com/ChiragSaini/boldraft">GitHub</a>
+        <a href="https://github.com/ChiragSaini/boldraft/blob/main/LICENSE">License</a>
+        <a href="https://buymeacoffee.com/chiragsaini">Buy Me a Coffee</a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>
